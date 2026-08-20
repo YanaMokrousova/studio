@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>BADAEV TEAM — студия триатлона</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Шрифты: строгие рубленные -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --coal:#0a0b0c;
+      --graphite:#14181b;
+      --softwhite:#f3f5f4;
+      --pine:#0f4a39;
+      --olive:#65724e;
+      --accent: var(--pine);
+      --steel-1: rgba(255,255,255,.65);
+      --steel-2: rgba(160,170,180,.35);
+      --steel-3: rgba(80,90,100,.35);
+      --radius:12px;
+      --container:1200px;
+      --xpad: min(9vw, 80px);
+      --header-h: 68px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth; scroll-padding-top: calc(var(--header-h) + 12px)}
+    body{
+      margin:0; background:var(--coal); color:var(--softwhite);
+      font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      line-height:1.55; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    }
+    :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+    .no-scroll{overflow:hidden}
+
+    .steel-line{
+      height:1px; margin:0 var(--xpad);
+      background:linear-gradient(90deg, transparent, var(--steel-3), var(--steel-2), var(--steel-1), var(--steel-2), var(--steel-3), transparent);
+      opacity:.65;
+    }
+
+    /* Шапка */
+    .header{
+      position:sticky; top:0; z-index:70;
+      background:rgba(10,11,12,.72);
+      backdrop-filter:saturate(140%) blur(8px);
+      border-bottom:1px solid rgba(255,255,255,.07);
+    }
+    .header__in{
+      max-width:var(--container); margin:0 auto;
+      padding:14px 24px; display:flex; align-items:center; justify-content:space-between; min-height:var(--header-h);
+    }
+    .logo{
+      display:flex; align-items:center; gap:12px; color:#e8e9ea;
+      font-family:"Oswald",sans-serif; text-transform:uppercase; letter-spacing:.6px;
+      font-weight:600; font-size:26px;
+    }
+    .logo__steel{
+      width:26px; height:26px; border-radius:50%;
+      background:
+        radial-gradient(120% 120% at 30% 30%, var(--steel-1) 0%, rgba(255,255,255,.2) 35%, rgba(255,255,255,.05) 55%, rgba(0,0,0,.35) 72%, rgba(0,0,0,.65) 100%),
+        conic-gradient(from 0deg, #dfe5ea, #a7b0b8, #7f8992, #c8d0d6, #dfe5ea);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.45);
+    }
+
+    /* Навигация (десктоп) */
+    nav{
+      display:flex; align-items:center;
+    }
+    nav a{
+      color:#d6d9dc; text-decoration:none; margin-left:28px; padding:8px 0;
+      font-family:"Oswald",sans-serif; text-transform:uppercase; letter-spacing:.8px; font-size:14px; font-weight:500;
+      border-bottom:2px solid transparent; transition:border-color .2s ease, color .2s ease;
+    }
+    nav a:hover{color:#fff; border-color:var(--accent)}
+    nav a.is-active{border-color:var(--accent); color:#fff}
+
+    /* Кнопка бургера (мобайл) */
+    .burger{
+      display:none; appearance:none; border:0; cursor:pointer;
+      width:44px; height:44px; border-radius:50%;
+      color:#e9eceb; background:
+        radial-gradient(120% 120% at 30% 30%, rgba(255,255,255,.35), rgba(255,255,255,0) 60%),
+        linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.22);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.35);
+      position:relative;
+    }
+    .burger span{
+      position:absolute; left:12px; right:12px; height:2px; background:#e9eceb; border-radius:2px; transition:transform .2s ease, opacity .2s ease, top .2s ease;
+    }
+    .burger span:nth-child(1){ top:15px }
+    .burger span:nth-child(2){ top:21px }
+    .burger span:nth-child(3){ top:27px }
+    .header.is-open .burger span:nth-child(1){ top:21px; transform:rotate(45deg) }
+    .header.is-open .burger span:nth-child(2){ opacity:0 }
+    .header.is-open .burger span:nth-child(3){ top:21px; transform:rotate(-45deg) }
+
+    /* Затемнение под меню */
+    .nav__scrim{
+      position:fixed; inset:0; background:rgba(0,0,0,.45);
+      opacity:0; visibility:hidden; transition:opacity .2s ease; z-index:60;
+    }
+    .header.is-open .nav__scrim{opacity:1; visibility:visible}
+
+    /* Герой */
+    .hero{
+      position:relative; min-height:100vh; display:grid; place-items:stretch;
+      background:
+        linear-gradient(180deg, rgba(10,11,12,.25) 0%, rgba(10,11,12,.55) 60%, rgba(10,11,12,.75) 100%),
+        url('f1.jpg') center/cover no-repeat;
+    }
+    .hero__quote{
+      position:absolute; left:4vw; bottom:14vh; max-width:980px;
+      color:#fff; font-family:"Oswald",sans-serif; text-transform:uppercase;
+      font-size:clamp(32px, 5.6vw, 56px); line-height:1.06; letter-spacing:.8px; font-weight:600;
+    }
+    .hero__quote::before{
+      content:""; display:block; width:78px; height:4px; margin:0 0 18px;
+      background:linear-gradient(90deg, var(--accent), rgba(255,255,255,.35));
+      border-radius:4px;
+    }
+
+    /* Секции */
+    section{padding:84px 0}
+    .section__in{max-width:var(--container); margin:0 auto; padding:0 24px}
+    .title{
+      margin:0 0 18px var(--xpad); color:#e9eceb;
+      font-family:"Oswald",sans-serif; text-transform:uppercase; letter-spacing:1.2px; font-size:clamp(32px, 4.2vw, 44px);
+    }
+    .lead{color:#b7bcbc; margin:0 var(--xpad) 26px}
+
+    .about__text{
+      margin:0 var(--xpad) 34px; padding:0 0 0 22px; border-left:3px solid var(--accent);
+      color:#c9cecd;
+    }
+    .about__text p{margin:0 0 10px}
+    .about__text p:last-child{margin:0}
+
+    /* ГАЛЕРЕЯ — ПРОСТОЙ КРОССФЕЙД */
+    .gallery{
+      position:relative; margin:0 var(--xpad);
+      border-radius:12px; background:#0e1012;
+      border:1px solid rgba(255,255,255,.08);
+      overflow:hidden;
+    }
+    .gallery__stage{
+      position:relative; width:100%; height:auto; aspect-ratio:16/9;
+    }
+    .slide{
+      margin:0 !important;
+      position:absolute; inset:0;
+      opacity:0; transition:opacity 1s ease;
+    }
+    .slide.is-active{ opacity:1; }
+    .slide img{
+      width:100%; height:100%;
+      object-fit:cover; object-position:center;
+      display:block; user-select:none; pointer-events:none;
+    }
+    .gallery .slide::after{ content:none !important; display:none !important; }
+
+    .gallery__nav{
+      position:absolute; right:14px; bottom:14px; display:flex; gap:10px;
+      z-index:2;
+    }
+    .btn{
+      appearance:none; border:0; cursor:pointer; width:44px; height:44px; border-radius:50%;
+      color:#e9eceb; background:
+        radial-gradient(120% 120% at 30% 30%, rgba(255,255,255,.35), rgba(255,255,255,0) 60%),
+        linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.22);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.35);
+      transition:transform .15s ease, background .2s ease;
+      display:grid; place-items:center;
+    }
+    .btn:hover{ transform:translateY(-1px); background:linear-gradient(180deg, rgba(255,255,255,.25), rgba(255,255,255,.06)); }
+
+    /* Тренеры */
+    .coaches{margin:0 var(--xpad)}
+    .coach{
+      display:grid; grid-template-columns: 1fr 1fr; align-items:center; gap:42px;
+      padding:26px 0; border-top:1px solid rgba(255,255,255,.08);
+    }
+    .coach:first-of-type{border-top:none}
+    .coach:nth-child(even){direction:rtl}
+    .coach:nth-child(even) .coach__text{direction:ltr}
+    .coach__photo{
+      height:clamp(260px, 32vw, 360px); border-radius:10px; overflow:hidden; background:#171b1e;
+      display:grid; place-items:center; color:#7d8489; font:600 12px/1 "Inter",sans-serif; letter-spacing:.6px; text-transform:uppercase;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .coach__text h3{
+      margin:0 0 6px; color:#e9eceb; font:600 30px/1.1 "Oswald",sans-serif; text-transform:uppercase; letter-spacing:.8px;
+    }
+    .coach__text p{margin:0; color:#b7bcbc}
+    .coach__photo img{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* Цены */
+    .pricing{margin:0 var(--xpad)}
+    .pricebox{
+      border:1px solid rgba(255,255,255,.08); border-radius:12px; overflow:hidden; background:#101315;
+    }
+    table{width:100%; border-collapse:separate; border-spacing:0}
+    thead th{
+      text-align:left; padding:18px 22px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      color:#e9eceb; font:600 18px/1 "Oswald",sans-serif; text-transform:uppercase; letter-spacing:.9px;
+      border-bottom:1px solid rgba(255,255,255,.09)
+    }
+    tbody td{
+      padding:16px 22px; border-bottom:1px solid rgba(255,255,255,.06); font:600 15px/1.4 "Inter",sans-serif; color:#cad0cf;
+    }
+    tbody tr:nth-child(odd) td{background:rgba(255,255,255,.02)}
+    tbody td:last-child{color:var(--accent); text-align:right; font-weight:700}
+    .note{padding:12px 22px; color:#8f979a; font:500 13px/1.5 "Inter",sans-serif}
+
+    /* Подвал */
+    footer{
+      margin-top:64px; padding:34px 0 48px;
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border-top:1px solid rgba(255,255,255,.08);
+    }
+    .footer__in{max-width:var(--container); margin:0 auto; padding:0 24px; text-align:center}
+    .socials{display:flex; justify-content:center; gap:16px; margin-bottom:10px; flex-wrap:wrap}
+    .iconbtn{
+      width:44px; height:44px; display:inline-grid; place-items:center; border-radius:50%;
+      color:#e9eceb; background:
+        radial-gradient(120% 120% at 30% 30%, rgba(255,255,255,.35), rgba(255,255,255,0) 60%),
+        linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.22);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.35);
+      transition:transform .15s ease;
+    }
+    .iconbtn:hover{transform:translateY(-2px)}
+    .footer__phone{font-weight:700; color:#e9eceb; margin-top:8px}
+    .footer__city{color:#9aa2a5; margin-top:4px}
+
+    hr.sep{border:0; height:1px; margin:28px 0; background:transparent}
+
+    /* Медиа */
+    @media (max-width: 1200px){
+      :root{ --xpad: min(7vw, 60px) }
+      .header__in{padding:12px 20px}
+    }
+
+    /* Планшет и ниже — превращаем меню в выезжающую панель */
+    @media (max-width: 1024px){
+      .burger{display:grid; place-items:center; margin-left:10px}
+      nav{
+        position:fixed; z-index:65; top:var(--header-h); right:0; bottom:0;
+        width:min(84vw, 360px);
+        background:rgba(10,11,12,.92);
+        backdrop-filter:saturate(140%) blur(10px);
+        border-left:1px solid rgba(255,255,255,.08);
+        padding:16px 18px 28px;
+        display:flex; flex-direction:column; align-items:stretch; gap:4px;
+        transform:translateX(100%); transition:transform .25s ease;
+      }
+      .header.is-open nav{ transform:translateX(0) }
+      nav a{ margin:0; padding:12px 8px; border-bottom:none; border-radius:8px; font-size:15px }
+      nav a:hover, nav a.is-active{ background:rgba(255,255,255,.06); color:#fff }
+      .header__in{padding:10px 16px}
+      :root{ --xpad: 6vw }
+      .coach{ grid-template-columns:1fr; gap:16px }
+      .coach:nth-child(even){direction:ltr}
+      .coach__photo{ height:clamp(220px, 56vw, 360px) }
+      .gallery__stage{ aspect-ratio:4/3 }
+    }
+
+    @media (max-width: 760px){
+      .hero{ min-height:88vh }
+      .hero__quote{ left:6vw; bottom:12vh; font-size:clamp(26px, 7vw, 38px) }
+      .title{ margin-left:var(--xpad) }
+      .lead, .about__text{ margin-left:var(--xpad); margin-right:var(--xpad) }
+      .gallery__nav{ right:10px; bottom:10px }
+      .btn{ width:40px; height:40px }
+      :root{ --xpad: 5.5vw }
+    }
+
+    /* Мобильная таблица — карточки */
+    @media (max-width: 600px){
+      .pricebox{ border-radius:12px; overflow:visible }
+      .pricing table, .pricing thead, .pricing tbody, .pricing th, .pricing tr, .pricing td{ display:block; width:100% }
+      .pricing thead{ display:none }
+      .pricing tbody tr{
+        margin:0 0 12px; padding:0; background:rgba(255,255,255,.02);
+        border:1px solid rgba(255,255,255,.08); border-radius:10px; overflow:hidden;
+      }
+      .pricing tbody td{
+        display:flex; justify-content:space-between; align-items:baseline; gap:14px;
+        padding:12px 14px; border:0; border-bottom:1px solid rgba(255,255,255,.06);
+        background:none; font-size:15px;
+      }
+      .pricing tbody tr > td:last-child{ border-bottom:0 }
+      .pricing tbody td:first-child{ color:#e9eceb; font-weight:700 }
+      .pricing tbody td:first-child::before{
+        content:"Услуга"; color:#8f979a; font:500 12px/1 "Inter",sans-serif; margin-right:auto; order:-1; opacity:.95
+      }
+      .pricing tbody td:last-child{
+        color:var(--accent); font-weight:700; text-align:right;
+      }
+      .pricing tbody td:last-child::before{
+        content:"Стоимость"; color:#8f979a; font:500 12px/1 "Inter",sans-serif; margin-right:auto; order:-1; opacity:.95
+      }
+      .pricing .note{ font-size:12px; padding:10px 12px }
+      footer{ padding:28px 0 40px }
+    }
+
+    @media (max-width: 440px){
+      .logo{ font-size:22px; gap:10px }
+      .logo__steel{ width:22px; height:22px }
+      :root{ --xpad: 5vw; --header-h: 62px }
+      .hero__quote{ left:5vw; bottom:11vh; font-size:clamp(22px, 8.4vw, 32px) }
+      .gallery__stage{ aspect-ratio:3/4 }
+      .btn{ width:38px; height:38px }
+      .socials{ gap:12px }
+      .iconbtn{ width:42px; height:42px }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .slide{ transition:none }
+      .btn, nav, .burger span, .nav__scrim{ transition:none }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header__in">
+    <div class="logo" aria-label="BADAEV TEAM">
+      <span>BADAEV</span>
+      <span class="logo__steel" aria-hidden="true"></span>
+      <span>TEAM</span>
+    </div>
+
+    <nav id="site-nav" aria-label="Главная навигация">
+      <a href="#home">Главная</a>
+      <a href="#about">О студии</a>
+      <a href="#coaches">Тренеры</a>
+      <a href="#pricing">Цены</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+
+    <button class="burger" aria-label="Открыть меню" aria-controls="site-nav" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav__scrim" hidden></div>
+</header>
+
+<main>
+  <!-- Главная -->
+  <section id="home" class="hero" aria-label="Главная">
+    <div class="hero__quote">
+      Триатлон — это не про победу над другими, а про преодоление себя
+    </div>
+  </section>
+
+  <div class="steel-line" aria-hidden="true"></div>
+
+  <!-- О студии -->
+  <section id="about" aria-label="О студии">
+    <div class="section__in">
+      <h2 class="title">О студии</h2>
+      <p class="lead" style="margin-bottom:8px">Системная подготовка. Чёткие планы. Никакого визуального шума.</p>
+
+      <div class="about__text">
+        <p>BADAEV TEAM — студия триатлона для тех, кто ценит чистый прогресс и дисциплину без лишних деталей.</p>
+        <p>Мы строим тренировки на метриках: пульс, мощность, темп и восстановление — всё прозрачно и подконтрольно.</p>
+        <p>Фокус на технике и экономичности движений, чтобы расти стабильно и без перегрузок.</p>
+        <p>Минимум слов, максимум дела: структурированные сессии, понятная аналитика, поддержка 24/7.</p>
+        <p>Дом студии — Сочи: море, горы и идеальный климат для круглогодичной подготовки.</p>
+      </div>
+
+      <!-- Галерея — простой кроссфейд -->
+      <div class="gallery" id="gallery">
+        <div class="gallery__stage">
+          <figure class="slide is-active">
+            <img src="g1.jpg" alt="Плавательная дорожка">
+          </figure>
+          <figure class="slide">
+            <img src="g2.jpg" alt="Велотренировка">
+          </figure>
+          <figure class="slide">
+            <img src="g3.jpg" alt="Бег">
+          </figure>
+          <figure class="slide">
+            <img src="g4.jpg" alt="Силовая">
+          </figure>
+          <figure class="slide">
+            <img src="g5.jpg" alt="Сочи">
+          </figure>
+        </div>
+        <div class="gallery__nav">
+          <button class="btn" data-dir="-1" aria-label="Предыдущий слайд">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="btn" data-dir="1" aria-label="Следующий слайд">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="steel-line" aria-hidden="true"></div>
+
+  <!-- Тренеры -->
+  <section id="coaches" aria-label="Тренеры" class="coaches">
+    <h2 class="title" style="margin-bottom:10px">Тренеры</h2>
+
+    <article class="coach">
+      <div class="coach__photo"><img src="coach1.jpg" alt="Александр" loading="lazy"></div>
+      <div class="coach__text">
+        <h3>Александр Бадаев</h3>
+        <p>Краткое резюме: специализация (плавание/вело/бег), ключевые лицензии, подход к нагрузке и восстановлению, опыт с новичками и профи. Оставлено место под ваш текст.</p>
+      </div>
+    </article>
+
+    <article class="coach">
+      <div class="coach__photo"><img src="coach2.jpg" alt="Яна" loading="lazy"></div>
+      <div class="coach__text">
+        <h3>Яна Мокроусова</h3>
+        <p>Философия подготовки, сильные стороны, достижения подопечных, акцент на технике и профилактике травм. Оставлено место под ваш текст.</p>
+      </div>
+    </article>
+  </section>
+
+  <div class="steel-line" aria-hidden="true"></div>
+
+  <!-- Цены -->
+  <section id="pricing" aria-label="Цены" class="pricing">
+    <h2 class="title" style="margin-bottom:14px">Цены</h2>
+    <div class="pricebox">
+      <table aria-describedby="price-note">
+        <thead>
+          <tr>
+            <th>Услуга</th>
+            <th style="text-align:right">Стоимость</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Разовое посещение</td><td>2&nbsp;000&nbsp;₽</td></tr>
+          <tr><td>1 месяц</td><td>10&nbsp;000&nbsp;₽</td></tr>
+          <tr><td>6 месяцев</td><td>55&nbsp;000&nbsp;₽</td></tr>
+          <tr><td>1 год</td><td>100&nbsp;000&nbsp;₽</td></tr>
+          <tr><td>Разовое занятие с тренером</td><td>5&nbsp;000&nbsp;₽</td></tr>
+          <tr><td>Абонемент 10 занятий с тренером</td><td>40&nbsp;000&nbsp;₽</td></tr>
+        </tbody>
+      </table>
+      <!-- <div class="note" id="price-note">Таблица статичная — меняйте значения прямо в HTML.</div> -->
+    </div>
+  </section>
+</main>
+
+<!-- Подвал -->
+<footer id="contacts" aria-label="Контакты">
+  <div class="footer__in">
+    <div class="socials">
+      <a class="iconbtn" href="#" aria-label="Telegram">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 2L11 13" />
+          <path d="M22 2L15 22l-4-9-9-4 20-7z" />
+        </svg>
+      </a>
+      <a class="iconbtn" href="#" aria-label="VK">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M3 7.5c.2 6.1 3.2 9.9 8.8 9.9h.3v-3.5c2 .2 3.5 1.8 4.1 3.5h3c-.6-2.3-2.2-3.9-3.3-4.5 1.1-.6 2.8-2.1 3.2-5.4h-2.8c-.5 2.1-1.9 3.9-3.8 4.1V7.5H9.9v7.1c-1.9-.5-4.1-2.6-4.2-7.1H3z"/>
+        </svg>
+      </a>
+      <a class="iconbtn" href="#" aria-label="Instagram">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>
+    </div>
+    <div class="footer__phone"><a href="tel:+79000000000" style="color:inherit; text-decoration:none;">+7 (900) 000‑00‑00</a></div>
+    <div class="footer__city">г. Сочи</div>
+  </div>
+</footer>
+
+<script>
+  // Подсветка активного пункта меню при скролле
+  (function(){
+    const links = Array.from(document.querySelectorAll('nav a'));
+    const ids = links.map(a => a.getAttribute('href'));
+    const sections = ids.map(id => document.querySelector(id)).filter(Boolean);
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const id = '#' + entry.target.id;
+        const link = links.find(a => a.getAttribute('href') === id);
+        if(entry.isIntersecting){
+          links.forEach(l => l.classList.remove('is-active'));
+          if(link) link.classList.add('is-active');
+        }
+      });
+    }, { rootMargin:'-40% 0px -55% 0px', threshold:0 });
+
+    sections.forEach(s => io.observe(s));
+  })();
+
+  // Галерея: простой crossfade, автоплей 5с + кнопки
+  (function(){
+    const root   = document.getElementById('gallery');
+    if(!root) return;
+    const slides = Array.from(root.querySelectorAll('.slide'));
+    const prev   = root.querySelector('[data-dir="-1"]');
+    const next   = root.querySelector('[data-dir="1"]');
+
+    let i = 0;
+    const n = slides.length;
+
+    function show(to){
+      slides[i].classList.remove('is-active');
+      i = (to + n) % n;
+      slides[i].classList.add('is-active');
+    }
+
+    prev?.addEventListener('click', ()=> { show(i - 1); restart(); });
+    next?.addEventListener('click', ()=> { show(i + 1); restart(); });
+
+    let timer;
+    function start(){ stop(); timer = setInterval(()=> show(i + 1), 5000); }
+    function stop(){ if(timer) clearInterval(timer); }
+    function restart(){ start(); }
+
+    start();
+  })();
+
+  // Гамбургер-меню: выезжающая панель + затемнение + esc
+  (function(){
+    const header = document.querySelector('.header');
+    const burger = document.querySelector('.burger');
+    const nav    = document.getElementById('site-nav');
+    const scrim  = document.querySelector('.nav__scrim');
+
+    function open(){
+      header.classList.add('is-open');
+      document.body.classList.add('no-scroll');
+      burger.setAttribute('aria-expanded','true');
+      if(scrim){ scrim.hidden = false; }
+    }
+    function close(){
+      header.classList.remove('is-open');
+      document.body.classList.remove('no-scroll');
+      burger.setAttribute('aria-expanded','false');
+      if(scrim){
+        // дождёмся анимации прозрачности
+        setTimeout(()=>{ scrim.hidden = true; }, 200);
+      }
+    }
+    burger?.addEventListener('click', ()=>{
+      header.classList.contains('is-open') ? close() : open();
+    });
+    scrim?.addEventListener('click', close);
+    nav?.addEventListener('click', (e)=>{
+      if(e.target.closest('a')) close();
+    });
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape') close();
+    });
+    // При переходе на десктоп — закрыть меню
+    const mql = window.matchMedia('(min-width: 1025px)');
+    mql.addEventListener?.('change', e => { if(e.matches) close(); });
+  })();
+</script>
+</body>
+</html>
